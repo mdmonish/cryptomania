@@ -1,0 +1,23 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[functions]
+  directory = "netlify/functions"
+
+# Local development: `npm run dev` starts the React app and the functions together.
+# Open http://localhost:8888. The React app runs on 3005 behind it (not 3000,
+# so it doesn't clash with other local projects); BROWSER=none stops CRA
+# opening that port directly, where the functions aren't available.
+[dev]
+  command = "cross-env PORT=3005 BROWSER=none npm start"
+  targetPort = 3005
+  port = 8888
+  framework = "#custom"
+
+# Single-page app: serve index.html for client-side routes like /news or
+# /crypto/:id so refreshing those pages doesn't 404 on Netlify.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
