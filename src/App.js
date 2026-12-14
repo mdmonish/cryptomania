@@ -1,4 +1,5 @@
-import { Link, Route, Routes } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 import {
   Navbar,
   Homepage,
@@ -11,15 +12,28 @@ import NavTop from "./components/NavTop";
 
 
 function App() {
+  const { pathname } = useLocation();
+  const scrollRef = useRef(null);
+
+  // Pages scroll inside this container, not the window, so the router's
+  // default behaviour doesn't reset it. Jump back to the top on every page change.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0, left: 0 });
+  }, [pathname]);
 
   return (
-    <div className="flex overflow-hidden">
-      <div className="border border-black hidden sm:block">
+    <div className="flex h-screen overflow-hidden">
+      <div className="hidden sm:block">
         <Navbar />
       </div>
-      <div className="sm:px-8 flex-1 h-[99.8vh] overflow-y-auto">
+      <div
+        ref={scrollRef}
+        className="sm:px-8 flex-1 h-full overflow-y-auto overscroll-none flex flex-col"
+      >
      <div className="sm:hidden"> <NavTop /></div>
-        <div className="px-6 sm:px-0"><Routes>
+        {/* flex-1 lets the page content take up any spare height, so the footer
+            stays at the bottom of the screen even while a page is short (e.g. loading). */}
+        <div className="px-6 sm:px-0 flex-1"><Routes>
           <Route exact path="/" Component={Homepage} />
           <Route exact path="/cryptocurrencies" Component={Cryptocurrencies} />
           <Route exact path="/crypto/:coinid" Component={CryptoDetails} />
