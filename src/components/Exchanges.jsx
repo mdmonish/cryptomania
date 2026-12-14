@@ -5,23 +5,25 @@ import { useGetExchangeRankHistoryQuery } from "../services/rankHistoryApi";
 import Accordion from "./Accordion";
 import { ListSkeleton } from "./Skeleton";
 
-// Short note explaining the ▲/▼ arrows, shown at the right of the page title.
-// It sits in a fixed-height row, so nothing moves when the history loads.
-const RankLegend = ({ history }) => {
-  let text = null;
+// Line under the title, like the other pages: what the list is ranked by, plus
+// what the ▲/▼ arrows mean. Its height is reserved (2 lines on phones, 1 from
+// md up), so the table doesn't move when the rank history arrives.
+const Subtitle = ({ history }) => {
+  let extra = null;
   if (history?.status === "ready") {
-    text = (
+    extra = (
       <>
+        {" · "}
         <span className="text-green-600">▲</span>
-        <span className="text-red-500">▼</span> Rank change in the last 24 hours
+        <span className="text-red-500">▼</span> rank change in the last 24 hours
       </>
     );
   } else if (history?.status === "collecting") {
-    text = "Rank changes will appear once 24 hours of history has been collected.";
+    extra = " · rank changes show after 24h of data";
   }
   return (
-    <p className="flex justify-end items-center gap-1 text-xs text-slate-500 text-right">
-      {text}
+    <p className="h-10 md:h-5 mt-2 text-sm text-slate-500 line-clamp-2 md:truncate" aria-live="polite">
+      Ranked by 24h trading volume{extra}
     </p>
   );
 };
@@ -44,14 +46,14 @@ const Exchanges = () => {
     }
   }, [isFetching, exchanges]);
 
-  // Title row: 32px from the top and 40px tall, the same as the logo row in the
-  // sidebar, so "Exchanges" lines up with "CryptoMania". The skeleton sits in
-  // the same wrapper so loading and loaded states share this spacing.
+  // Same header as Cryptocurrencies and News: a 40px title row 32px from the
+  // top (lined up with the logo), then the subtitle. The skeleton sits in the
+  // same wrapper so loading and loaded states share this spacing.
   return (
     <div>
-      <div className="flex items-center justify-between gap-4 h-10 mt-8 mb-6">
-        <h1 className="text-xl sm:text-3xl font-bold">Exchanges</h1>
-        <RankLegend history={rankHistory} />
+      <div className="mt-8 mb-6">
+        <h1 className="h-10 flex items-center text-xl sm:text-3xl font-bold">Exchanges</h1>
+        <Subtitle history={rankHistory} />
       </div>
       {isFetching ? (
         <ListSkeleton />

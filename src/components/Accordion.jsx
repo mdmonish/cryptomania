@@ -46,12 +46,14 @@ const Confidence = ({ score }) => {
 // ▲/▼ next to the rank badge: places moved since ~24 hours ago.
 // `previousRanks` is null until there's enough history; the slot keeps its
 // width either way so names stay lined up and nothing shifts.
-// Phones: the arrow sits under the rank badge, leaving the width for the name.
+// Phones: the arrow hangs just under the rank badge without taking up space,
+// so the badge stays level with the name and the row height never changes.
 // sm and up: it sits beside the badge in a fixed-width slot.
 export const RANK_GROUP =
-  "shrink-0 flex flex-col items-center gap-0.5 sm:flex-row sm:gap-3";
+  "relative shrink-0 flex sm:static sm:items-center sm:gap-3";
 export const RANK_MOVE_SLOT =
-  "block h-4 leading-4 text-center text-[11px] sm:w-9 sm:text-left sm:text-xs";
+  "absolute left-0 right-0 top-full mt-0.5 h-4 leading-4 text-center text-[11px] " +
+  "sm:static sm:mt-0 sm:w-9 sm:text-left sm:text-xs";
 
 const RankMove = ({ current, previous, hasHistory }) => {
   let content = null;
