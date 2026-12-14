@@ -13,7 +13,7 @@ const Navbar = () => {
   const { pathname: pathName } = useLocation();
 
   return (
-    <div className="bg-black pt-8 px-4 text-cyan-600 h-[99.8vh] w-56">
+    <div className="bg-black pt-8 px-4 text-cyan-600 h-full w-56">
       <div className="flex w-[100%] mb-6">
         <img src={cryptocurrency} alt="cryptocurrency" className="w-10 h-10" />
 

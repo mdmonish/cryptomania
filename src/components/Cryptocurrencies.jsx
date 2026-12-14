@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import millify from "millify";
 import { useGetCryptosQuery } from "../services/cryptoApi";
-import Loader from "./Loader";
+import { CardGridSkeleton } from "./Skeleton";
 
 const Cryptocurrencies = ({ limited }) => {
   const count = limited ? 10 : 100;
@@ -19,9 +19,8 @@ const Cryptocurrencies = ({ limited }) => {
     setCryptoData(filtered);
   }, [inputValue, cryptoList]);
 
-  if (isFetching) return <Loader/>;
   return (
-    <div className={!limited ? "min-h-[79.75vh]":""}>
+    <div>
       {!limited && (
         <div className="text-left sm:text-center my-8">
           <input
@@ -33,12 +32,20 @@ const Cryptocurrencies = ({ limited }) => {
           />
         </div>
       )}
+      {/* The search box stays in place while loading; only the grid is swapped,
+          so the cards don't jump down when data arrives. */}
+      {isFetching ? (
+        <CardGridSkeleton count={limited ? 10 : 12} />
+      ) : (
       <div className={`grid xl:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4 `}>
-        {cryptoData?.map((currency, i) => (
+        {cryptoData?.map((currency, i) => {
+          const change = Number(currency.change);
+          const isUp = change >= 0;
+          return (
           <div
             key={i}
-            className="border-2 shadow-lg rounded-md p-6 hover:scale-105"
-            
+            className="border-2 shadow-lg rounded-md p-6 motion-safe:transition motion-safe:duration-200 motion-safe:ease-out hover:shadow-xl motion-safe:hover:scale-105 motion-safe:animate-fade-in-up"
+            style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}
           >
             <Link to={`/crypto/${currency.uuid}`}>
             
@@ -55,13 +62,20 @@ const Cryptocurrencies = ({ limited }) => {
                 <div className="mt-10">
                 <h3 className="py-1.5">Price: {millify(currency.price)}</h3>
                 <h3 className="py-1.5">Market: {millify(currency.marketCap)}</h3>
-                <h3 className="py-1.5">Daily: {millify(currency.change)}%</h3>
+                <h3 className="py-1.5">
+                  Daily:{" "}
+                  <span className={`font-semibold ${isUp ? "text-green-600" : "text-red-600"}`}>
+                    {isUp ? "▲" : "▼"} {millify(Math.abs(change))}%
+                  </span>
+                </h3>
               </div>
 
             </Link>
           </div>
-        ))}
+          );
+        })}
       </div>
+      )}
     </div>
   );
 };

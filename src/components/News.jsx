@@ -1,80 +1,93 @@
 import React, { useState } from "react";
 import moment from "moment";
-import { useGetNewsQuery } from "../services/newsApi";
 import { Select } from "antd";
-import { useGetCryptosQuery } from "../services/cryptoApi";
-import Loader from "./Loader";
+import { useGetNewsQuery, NEWS_TYPES } from "../services/newsApi";
+import { NewsGridSkeleton } from "./Skeleton";
+
+const NewsCard = ({ article, index }) => (
+  <div
+    className="border-2 shadow-lg rounded-md p-6 motion-safe:transition motion-safe:duration-200 motion-safe:ease-out hover:shadow-xl motion-safe:hover:scale-105 motion-safe:animate-fade-in-up"
+    style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}
+  >
+    <a
+      href={article.link}
+      target="_blank"
+      rel="noreferrer"
+      className="flex flex-col h-full"
+    >
+      <div className="flex justify-between gap-3">
+        <h2 className="font-bold text-lg line-clamp-3">{article.title}</h2>
+        {article.imgUrl && (
+          <img
+            src={article.imgUrl}
+            alt=""
+            loading="lazy"
+            className="w-20 h-20 object-cover rounded shrink-0"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
+        )}
+      </div>
+      {article.description && (
+        <p className="my-4 text-sm text-slate-600 line-clamp-3">
+          {article.description}
+        </p>
+      )}
+      <div className="flex justify-between items-center gap-2 mt-auto pt-4 text-sm">
+        <p className="font-semibold truncate">{article.source}</p>
+        <p className="text-slate-500 shrink-0">
+          {moment(article.publishedAt).fromNow()}
+        </p>
+      </div>
+    </a>
+  </div>
+);
 
 const News = ({ limited }) => {
-  const [newsCategory, setNewsCategory] = useState("Cryptocurrency");
-  const { data: cryptoNews, isFetching } = useGetNewsQuery({
-    newsCategory,
-    count: limited ? 6 : 100,
-  });
-  const { data } = useGetCryptosQuery(100);
+  const [newsType, setNewsType] = useState("latest");
+  const count = limited ? 6 : 30;
+  const {
+    data: articles = [],
+    isFetching,
+    isError,
+    refetch,
+  } = useGetNewsQuery({ type: newsType, count });
 
-  if (isFetching) return <Loader />;
   return (
-    <div className={!limited ? "min-h-[84vh]" : ""}>
+    <div>
       {!limited && (
         <Select
-          showSearch
-          value={newsCategory}
-          className="my-8 font-bold w-72"
-          placeholder="Select a Crypto"
-          optionFilterProp="children"
-          onChange={value => setNewsCategory(value)}
-          filterOption={(input, option) =>
-            option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-          }
-        >
-          <Select.Option key="Cryptocurrency">Cryptocurrency</Select.Option>
-          {data?.data?.coins?.map(currency => (
-            <Select.Option key={currency.name}>{currency.name}</Select.Option>
-          ))}
-        </Select>
+          value={newsType}
+          className="my-8 font-bold w-48"
+          onChange={setNewsType}
+          options={NEWS_TYPES}
+        />
       )}
-      <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {cryptoNews?.value?.map((news, i) => (
-          <div
-            key={i}
-            className="border-2 shadow-lg rounded-md p-6 hover:scale-105"
-          >
-            <a href={news.url} target="_blank" rel="noreferrer">
-              <div className="flex">
-                <h2 className="font-bold text-lg">{news.name}</h2>
-                <img
-                  src={
-                    news.image?.thumbnail?.contentUrl ||
-                    "https://coinrevolution.com/wp-content/uploads/2020/06/cryptonews.jpg"
-                  }
-                  className="w-20 h-20 ml-2"
-                  alt=""
-                />
-              </div>
-              <p className="my-4 text-sm">
-                {news.description > 100
-                  ? `${news.description.subString(0, 100)}`
-                  : news.description}
-              </p>
-              <div className="grid grid-cols-1 lg:grid-cols-3 items-center mt-6">
-                <div className="col-span-2 flex items-center">
-                  <img
-                    src={news?.provider[0]?.image?.thumbnail?.contentUrl}
-                    alt=""
-                    className="w-7 h-7 opacity-1 mr-2"
-                  />
 
-                  <p>{news?.provider[0]?.name}</p>
-                </div>
-                <div className="col-span-1 text-left  mt-2 lg:mt-0 lg:text-right">
-                  <p>{moment(news.datePublished).startOf("ss").fromNow()}</p>
-                </div>
-              </div>
-            </a>
-          </div>
-        ))}
-      </div>
+      {isFetching ? (
+        <NewsGridSkeleton count={limited ? 6 : 9} />
+      ) : isError ? (
+        <div className="py-12 text-center">
+          <p className="text-slate-600">Couldn't load the news right now.</p>
+          <button
+            onClick={refetch}
+            className="mt-3 text-sky-600 font-semibold underline"
+          >
+            Try again
+          </button>
+        </div>
+      ) : articles.length === 0 ? (
+        <p className="py-12 text-center text-slate-600">
+          No English news in this feed right now. Try another category.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          {articles.map((article, i) => (
+            <NewsCard key={article.id} article={article} index={i} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

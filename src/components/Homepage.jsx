@@ -3,20 +3,30 @@ import millify from "millify";
 import { useGetCryptosQuery } from "../services/cryptoApi";
 import { Cryptocurrencies, News } from "./index";
 import { Link } from "react-router-dom";
-import Loader from "./Loader";
+import { CardGridSkeleton, StatsSkeleton } from "./Skeleton";
 
 const Homepage = () => {
   const { data, isFetching } = useGetCryptosQuery(10);
   const globalStats = data?.data?.stats;
 
-  if (isFetching) return <Loader />;
+  if (isFetching)
+    return (
+      <div>
+        <h1 className="my-8 text-xl sm:text-3xl font-bold">Global Crypto Stats</h1>
+        <StatsSkeleton />
+        <h2 className="mt-6 mb-4 text-lg md:text-2xl font-bold">
+          Top 10 CryptoCurrencies in the World
+        </h2>
+        <CardGridSkeleton count={10} />
+      </div>
+    );
 
   return (
     <div>
       <h1 className="my-8 text-xl sm:text-3xl font-bold">
         Global Crypto Stats
       </h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 my-4 gap-3 leading-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 my-4 gap-3 leading-8 motion-safe:animate-fade-in-up">
         <div>
           <h3>Total CryptoCurrencies</h3>
           <h1 className="text-xl font-bold">
@@ -60,8 +70,7 @@ const Homepage = () => {
       <button className="text-sky-600 text-md md:hidden mt-2 flex ml-auto">
         <Link to="/cryptocurrencies">Show More</Link>
       </button>
-{/*       News */}
-{/*       <div className="sm:flex justify-between mt-6 mb-4 text-lg md:text-2xl font-bold">
+      <div className="sm:flex justify-between mt-6 mb-4 text-lg md:text-2xl font-bold">
         <h2>Latest Crypto News</h2>
         <button className="text-sky-600 text-sm lg:text-lg hidden md:block">
           <Link to="/news">Show More</Link>
@@ -70,7 +79,7 @@ const Homepage = () => {
       <News limited />
       <button className="text-sky-600 text-md md:hidden mt-2 flex ml-auto">
         <Link to="/news">Show More</Link>
-      </button> */}
+      </button>
     </div>
   );
 };
