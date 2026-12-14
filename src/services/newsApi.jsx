@@ -1,23 +1,29 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
-const baseUrl = "https://bing-news-search1.p.rapidapi.com";
+// News comes from our own Netlify Function (netlify/functions/news.mjs), which
+// calls CoinStats with the API key on the server and returns English articles.
+const baseUrl = "/.netlify/functions";
 
-const newsHeaders = {
-  "X-BingApis-SDK": "true",
-  "X-RapidAPI-Key": "ae6f24d54emshc367bd990ee8884p188e89jsn4a8bf97e684c",
-  "X-RapidAPI-Host": "bing-news-search1.p.rapidapi.com",
-};
-
-const createRequest = (url) => ({ url, headers: newsHeaders });
+// CoinStats also offers "trending" (currently identical to "latest") and
+// "handpicked" (only a handful of articles, mostly non-English), so they're
+// left out of the dropdown. The function still accepts them.
+export const NEWS_TYPES = [
+  { value: "latest", label: "Latest" },
+  { value: "bullish", label: "Bullish" },
+  { value: "bearish", label: "Bearish" },
+];
 
 export const newsApi = createApi({
   reducerPath: "newsApi",
   baseQuery: fetchBaseQuery({ baseUrl }),
+  // Keep results for 10 minutes so switching pages doesn't refetch.
+  keepUnusedDataFor: 600,
   endpoints: (builder) => ({
     getNews: builder.query({
-      query: ({newsCategory,count}) => createRequest(`/news/search?q=${newsCategory}&safeSearch=Off&textFormat=Raw&freshness=Day&count=${count}`),
+      query: ({ type = "latest", count = 12 }) => `/news?type=${type}&limit=${count}`,
+      transformResponse: (response) => response?.articles ?? [],
     }),
   }),
 });
 
-export const {useGetNewsQuery} = newsApi;
+export const { useGetNewsQuery } = newsApi;
