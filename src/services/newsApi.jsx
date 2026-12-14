@@ -8,9 +8,9 @@ const baseUrl = "/.netlify/functions";
 // "handpicked" (only a handful of articles, mostly non-English), so they're
 // left out of the dropdown. The function still accepts them.
 export const NEWS_TYPES = [
-  { value: "latest", label: "Latest" },
-  { value: "bullish", label: "Bullish" },
-  { value: "bearish", label: "Bearish" },
+  { value: "latest", label: "Latest", description: "The newest crypto headlines" },
+  { value: "bullish", label: "Bullish", description: "Stories with a positive market outlook" },
+  { value: "bearish", label: "Bearish", description: "Stories with a negative market outlook" },
 ];
 
 export const newsApi = createApi({
