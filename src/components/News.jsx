@@ -54,15 +54,31 @@ const News = ({ limited }) => {
     refetch,
   } = useGetNewsQuery({ type: newsType, count });
 
+  const feed = NEWS_TYPES.find((t) => t.value === newsType);
+
   return (
     <div>
       {!limited && (
-        <Select
-          value={newsType}
-          className="my-8 font-bold w-48"
-          onChange={setNewsType}
-          options={NEWS_TYPES}
-        />
+        <div className="mt-8 mb-6">
+          {/* Same title row as Exchanges and Cryptocurrencies: 40px tall, 32px
+              from the top, lined up with the logo; the feed picker on the right. */}
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <h1 className="h-10 flex items-center text-xl sm:text-3xl font-bold">
+              Trending News
+            </h1>
+            <Select
+              size="large"
+              value={newsType}
+              className="w-full md:w-48 font-semibold"
+              onChange={setNewsType}
+              options={NEWS_TYPES}
+              aria-label="News feed"
+            />
+          </div>
+          <p className="h-5 mt-2 text-sm text-slate-500 truncate" aria-live="polite">
+            {feed?.description}
+          </p>
+        </div>
       )}
 
       {isFetching ? (
